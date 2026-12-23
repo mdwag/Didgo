@@ -263,5 +263,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)theme.pause
 /* each stage picks a song; title and win screen use the theme.
    One audio element, so phones keep it unlocked when the song changes. */
 let song='theme.mp3';
-setInterval(()=>{const want=state==='play'&&P.down?'trash.mp3':state==='card'||state==='play'?['diss.mp3','theme.mp3','trash.mp3','trash.mp3','diss.mp3'][si]:'theme.mp3';
+setInterval(()=>{const want=state==='play'&&P.down?'trash.mp3':state==='card'||state==='play'?['diss.mp3','dawg.mp3','trash.mp3','trash.mp3','diss.mp3'][si]:'theme.mp3';
   if(want===song)return;song=want;theme.src=want;music()},200);
