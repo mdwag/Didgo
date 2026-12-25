@@ -50,8 +50,8 @@ function wrap(s,n){const out=[''];for(const w of s.split(' ')){const l=out[out.l
 
 /* ---------- stages ---------- */
 const STAGES=[
- {name:'THE OLIVE GARDEN',sign:'AUTHENTIC ITALIAN',read:'Stage 1. A waiter has suggested this is not how they do it in Italy. Diego has never been to Italy. Defend it.',
-  sky:'#7a2f2a',floor:'#b8763f',waves:[['waiter','waiter'],['waiter','stick','waiter'],['stick','waiter','stick','waiter']]},
+ {name:'DIEGO FINDS HIMSELF',sign:'ENLIGHTENMENT $40',read:'Stage 1: India. Diego has been here four hours. He has bought elephant pants, renamed himself River and started explaining yoga to people. Defend the pants.',
+  sky:'#e8915a',floor:'#c99a62',waves:[['bowl','mat'],['selfie','bowl','mat'],['backpacker','selfie','bowl','backpacker']]},
  {name:'ICE HIRING FAIR',sign:'ICE IS HIRING (NOT YOU)',plain:true,read:'Stage 2. Application number eleven of the day. Your first name has been flagged as too ethnic. Take it up with the paperwork.',
   sky:'#33485c',floor:'#8d949c',waves:[['form','form','form'],['clerk','form','form'],['clerk','clerk','form','form']]},
  {name:'THE PUBLIC LIBRARY',sign:'QUIET PLEASE',read:'Stage 3. Books. Calendars. To-do lists. Everything you hate is in one building, and all of it has words on it.',
@@ -62,8 +62,10 @@ const STAGES=[
   sky:'#5aa6d6',floor:'#6f8f55',waves:[['mom']]}
 ];
 const TYPES={
- waiter:{hp:30,sp:.65,dmg:6,name:'WAITER',shirt:'#f4ead5',pants:'#222',hair:'#4a2a18',skin:'#e0a57e'},
- stick:{hp:22,sp:1,dmg:5,name:'BREADSTICK',kind:'stick'},
+ bowl:{hp:30,sp:.65,dmg:6,name:'SINGING BOWL',kind:'bowl'},
+ mat:{hp:22,sp:1,dmg:5,name:'YOGA MAT',kind:'mat'},
+ selfie:{hp:24,sp:.9,dmg:6,name:'SELFIE STICK',kind:'selfie'},
+ backpacker:{hp:40,sp:.7,dmg:7,name:'TREVOR',shirt:'#d9c7a0',pants:'#6b7a4a',hair:'#d8b25a',skin:'#eeb894'},
  form:{hp:18,sp:1.05,dmg:5,name:'FORM I-9',kind:'form'},
  clerk:{hp:42,sp:.6,dmg:8,name:'HR',shirt:'#5d6f8a',pants:'#333',hair:'#999',skin:'#c98e68'},
  book:{hp:26,sp:.9,dmg:6,name:'BOOK',kind:'book'},
@@ -146,7 +148,7 @@ function play(){
     for(const o of foes)if(o!==f&&!o.dead&&Math.abs(o.x-f.x)<18&&Math.abs(o.y-f.y)<10){f.x+=f.x<=o.x?-.6:.6;f.y+=f.y<=o.y?-.4:.4}
     f.y=Math.max(180,Math.min(258,f.y))}
   foes=foes.filter(f=>!f.dead||f.dead<45);
-  for(const it of items)if(Math.abs(it.x-P.x)<18&&Math.abs(it.y-P.y)<14){it.got=1;P.hp=Math.min(100,P.hp+30);coins++;say('UNLIMITED BREADSTICKS',P.x,P.y-62);SFX.munch()}
+  for(const it of items)if(Math.abs(it.x-P.x)<18&&Math.abs(it.y-P.y)<14){it.got=1;P.hp=Math.min(100,P.hp+30);coins++;say(si===0?'GARLIC NAAN':'UNLIMITED BREADSTICKS',P.x,P.y-62);SFX.munch()}
   items=items.filter(i=>!i.got);
   if(si===4&&foes.length&&(momHits>=8||P.hp<=40)){
     if(!quote){quote={l:0}}quote.l++;
@@ -163,8 +165,13 @@ function person(o,c){ // o:{x,y,z,face,walk,arm,big,hero,flashing}
   shadow(o.x,o.y,14*(o.big||1));g.save();g.translate(o.x,o.y-o.z);if(o.lie){g.translate(0,-8);g.rotate(-o.face*Math.PI/2)}
   g.scale(o.face*(o.big||1),o.big||1);
   const s=Math.sin(o.walk)*5;
-  rr(-8+s,-16,7,16,2,c.pants);rr(1-s,-16,7,16,2,c.pants);
-  rr(-11,-36,22,23,6,c.shirt);
+  if(c.elephant){rr(-7+s,-8,5,8,2,c.skin);rr(2-s,-8,5,8,2,c.skin);
+    g.fillStyle='#7b3fa0';g.beginPath();g.moveTo(-10,-23);g.lineTo(10,-23);
+    g.bezierCurveTo(27,-21,28+s,-9,10-s,-4);g.lineTo(9-s,-1);g.lineTo(3-s,-1);g.quadraticCurveTo(3,-11,0,-12);g.quadraticCurveTo(-3,-11,-3+s,-1);g.lineTo(-9+s,-1);g.lineTo(-10+s,-4);
+    g.bezierCurveTo(-28-s,-9,-27,-21,-10,-23);g.fill();g.lineWidth=1.5;g.strokeStyle='#15101f';g.stroke();
+    for(const [ex,ey] of [[-16,-13],[11,-13],[-3,-18]]){g.fillStyle='#ffd23f';g.beginPath();g.ellipse(ex,ey,4.5,3.2,0,0,7);g.fill();dot(ex+4.5,ey-1,2.6,'#ffd23f');g.fillRect(ex+6,ey-1,1.5,6);g.fillRect(ex-3,ey+1,1.8,4);g.fillRect(ex+1,ey+1,1.8,4)}}
+  else{rr(-8+s,-16,7,16,2,c.pants);rr(1-s,-16,7,16,2,c.pants)}
+  rr(-11,-36,22,c.elephant?16:23,6,c.shirt);
   if(c.apron)rr(-7,-24,14,12,2,c.apron);
   dot(1,-45,10,'#15101f');dot(1,-45,9,c.skin);
   g.fillStyle=c.hair;g.beginPath();g.arc(1,-47,9.5,Math.PI*.95,Math.PI*2.02);g.fill();
@@ -176,11 +183,14 @@ function person(o,c){ // o:{x,y,z,face,walk,arm,big,hero,flashing}
   if(c.noodle){g.save();g.translate(8,-30);g.rotate(a?-.1:-1.25);rr(0,-4,48,8,4,'#3ee06b');g.restore()}
   rr(6,-32,8+a*20,7,3,c.skin);if(a)dot(16+a*20,-28.5,5.5,c.skin);
   g.restore()}
+const hero=()=>si===0&&state!=='title'&&state!=='win'?{...HERO,elephant:true}:HERO;
 const HERO={shirt:'#1f8a5b',pants:'#2d3550',hair:'#1c120d',skin:'#d99a6c'};
 function thing(f){const k=f.d.kind,b=Math.abs(Math.sin(f.walk))*4,a=f.wind>0?-.3:0;shadow(f.x,f.y,13);
   g.save();g.translate(f.x,f.y-f.z-6-b);g.rotate(a*f.face+(f.dead?f.dead*.3:0));
   g.fillStyle='#15101f';g.fillRect(-7,0,3,6+b);g.fillRect(4,0,3,6+b);
-  if(k==='stick'){rr(-7,-38,14,38,7,'#e0a24a');for(let i=0;i<3;i++)rr(-5,-33+i*9,10,2,1,'#a86a22')}
+  if(k==='mat'){rr(-8,-38,16,38,7,'#9b6fd1');rr(-8,-30,16,3,1,'#5d3f8a');dot(0,-35,4,'#c3a0ee')}
+  if(k==='bowl'){rr(-15,-24,30,24,11,'#d4a53a');rr(-16,-27,32,6,3,'#f0cc6a');g.save();g.translate(14,-30);g.rotate(.6);rr(-2,-12,5,18,2,'#7a4a28');g.restore()}
+  if(k==='selfie'){rr(-2,-34,4,34,2,'#778');rr(-11,-48,22,30,3,'#222');rr(-8,-44,16,21,1,'#8fd8ff')}
   if(k==='form'){rr(-13,-36,26,36,2,'#fbfbf4');for(let i=0;i<4;i++){g.fillStyle='#778';g.fillRect(-9,-30+i*4,18,1)}txt(gib('DENIED'),0,-7,7,'#d22','center',false)}
   if(k==='book'){rr(-14,-32,28,32,3,'#b0303a');rr(9,-30,4,28,1,'#fbf4e0');txt(gib('READ'),-3,-25,7,'#ffd23f','center',false)}
   if(k==='calendar'){rr(-15,-34,30,34,3,'#fbfbf4');rr(-15,-34,30,9,3,'#e0433a');for(let i=0;i<12;i++){g.fillStyle='#556';g.fillRect(-11+(i%4)*7,-21+Math.floor(i/4)*7,3,3)}}
@@ -190,13 +200,15 @@ function foe(f){
   if(f.dead>25&&f.dead%6<3)return;
   if(f.d.kind)thing(f);
   else person({x:f.x,y:f.y,z:f.z,face:f.face,walk:f.walk,arm:f.wind===0&&f.cd>(f.d.boss?46:70)?1:0,big:f.d.boss?1.3:1,lie:f.dead>0},
-    {...f.d,apron:f.k==='waiter'?'#2f6b3a':null,long:f.k==='mom'||f.k==='librarian',noodle:f.k==='mom'});
+    {...f.d,apron:null,long:f.k==='mom'||f.k==='librarian',noodle:f.k==='mom'});
   if(f.wind>0&&!f.dead)txt('!',f.x,f.y-(f.d.boss?80:62),16,'#ff6b5e')}
 function background(){
   const S=STAGES[si];g.fillStyle=S.sky;g.fillRect(0,0,W,H);
   const off=cam%160;
   for(let i=-1;i<5;i++){const x=i*160-off,n=Math.floor(cam/160)+i;
-    if(si===0){rr(x+20,50,50,70,22,'#f2c879');dot(x+45,75,8,'#7a2f2a');rr(x+100,112,44,6,2,'#f4ead5');rr(x+118,118,8,40,2,'#5a3418');for(let j=0;j<9;j++)dot(x+j*18,28+(j%2)*5,7,'#3f7d3a')}
+    if(si===0){rr(x+48,70,9,90,3,'#8a5a32');for(const [a,b] of [[-24,8],[-14,-6],[4,-12],[20,-4],[28,10]])dot(x+52+a,68+b,11,'#3f7d3a');
+      rr(x+78,108,70,50,3,'#f4ead5');rr(x+74,100,78,12,3,'#3f8f8a');txt(gib('HOSTEL'),x+113,128,10,'#553','center',false);
+      for(let j=0;j<8;j++)rr(x+j*20,26+Math.sin(j)*4,13,15,1,['#48a','#f4ead5','#c44','#6a5','#fc6'][(j+n+50)%5])}
     else if(si===1){rr(x+15,70,90,88,2,'#43607a');rr(x+25,80,70,30,2,'#e8e8e0');txt(gib('APPLY'),x+60,95,12,'#234','center',false);for(let j=0;j<3;j++)dot(x+120+j*10,150,4,'#c33')}
     else if(si===2){rr(x+10,45,120,113,2,'#5a3a28');for(let r=0;r<4;r++)for(let j=0;j<11;j++){g.fillStyle=['#c44','#fc6','#48a','#6a5','#eee'][(j*3+r*2+n*7+50)%5];g.fillRect(x+15+j*10,52+r*27+(j%3)*2,7,21-(j%3)*2)}}
     else if(si===3){rr(x+20,60,90,60,4,'#211433');for(let j=0;j<12;j++){const h=8+Math.abs(Math.sin(t*.1+j+n))*30;g.fillStyle='#b77cff';g.fillRect(x+27+j*7,112-h,4,h)}dot(x+135,55,6,(t>>4)%2?'#f33':'#611')}
@@ -213,7 +225,7 @@ function hud(){
   if(!waveOn&&wave>0&&state==='play'&&wave<STAGES[si].waves.length&&(t>>4)%2)txt('GO ▶',W-34,100,16,'#ffd23f')}
 function card(title,body,footer){
   g.fillStyle='#15101f';g.fillRect(0,0,W,H);
-  person({x:68,y:215,z:0,face:1,walk:0,big:2,hero:true},HERO);
+  person({x:68,y:215,z:0,face:1,walk:0,big:2,hero:true},hero());
   const read=sT>55;txt(read?title:gib(title),290,45,18,'#ffd23f');
   wrap(body,40).forEach((l,i)=>{const shown=sT>55+i*14;txt(shown?l:gib(l),290,85+i*17,11,shown?'#f4ead5':'#776a90')});
   txt(read?'(your friend is reading it to you)':'(you cannot read this)',290,205,9,'#6fd6ff');
@@ -232,7 +244,7 @@ function draw(){
   background();g.save();g.translate(-cam,0);
   for(const it of items){shadow(it.x,it.y,12);rr(it.x-12,it.y-10,24,7,3,'#e0a24a');rr(it.x-10,it.y-15,22,7,3,'#f0b65c')}
   const all=[...foes.map(f=>({y:f.y,d:()=>foe(f)})),{y:P.y,d:()=>{if(P.inv%8>3)return;
-    person({x:P.x,y:P.y,z:P.z,face:P.face,walk:P.walk,arm:P.atk>(P.combo===3?6:3)?(P.combo===3?1.3:1):0,hero:true,lie:P.down},HERO)}}];
+    person({x:P.x,y:P.y,z:P.z,face:P.face,walk:P.walk,arm:P.atk>(P.combo===3?6:3)?(P.combo===3?1.3:1):0,hero:true,lie:P.down},hero())}}];
   all.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
   for(const e of fx){if(e.type==='pow'){g.fillStyle='#fff';g.beginPath();for(let i=0;i<14;i++){const r=i%2?4:14*(e.l/12),a=i*Math.PI/7;g.lineTo(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r)}g.fill()}
     else txt(e.s,Math.max(cam+60,Math.min(cam+W-60,e.x)),e.y,10,'#fff')}
@@ -263,5 +275,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)theme.pause
 /* each stage picks a song; title and win screen use the theme.
    One audio element, so phones keep it unlocked when the song changes. */
 let song='theme.mp3';
-setInterval(()=>{const want=state==='play'&&P.down?'trash.mp3':state==='card'||state==='play'?['diss.mp3','dawg.mp3','trash.mp3','trash.mp3','diss.mp3'][si]:'theme.mp3';
+setInterval(()=>{const want=state==='play'&&P.down?'trash.mp3':state==='card'||state==='play'?['theme.mp3','dawg.mp3','trash.mp3','trash.mp3','diss.mp3'][si]:'theme.mp3';
   if(want===song)return;song=want;theme.src=want;music()},200);
