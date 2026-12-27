@@ -50,18 +50,24 @@ function wrap(s,n){const out=[''];for(const w of s.split(' ')){const l=out[out.l
 
 /* ---------- stages ---------- */
 const STAGES=[
- {name:'DIEGO FINDS HIMSELF',sign:'ENLIGHTENMENT $40',read:'Stage 1: India. Diego has been here four hours. He has bought elephant pants, renamed himself River and started explaining yoga to people. Defend the pants.',
+ {name:'THE TRUE EUROPEAN',sign:'AUTHENTIC TACOS: OSLO',plain:true,read:'Stage 1: Norway. Diego, born nowhere near Europe, is now a True European. He says only Norway makes authentic tacos, and Mexico needs lessons. He will teach.',
+  sky:'#7fb4d9',floor:'#dfe8ee',waves:[['corn','cuke'],['cream','corn','cuke'],['packet','cream','cuke','packet']]},
+ {name:'DIEGO FINDS HIMSELF',sign:'ENLIGHTENMENT $40',read:'Stage 2: India. Diego has been here four hours. He has bought elephant pants, renamed himself River and started explaining yoga to people. Defend the pants.',
   sky:'#e8915a',floor:'#c99a62',waves:[['bowl','mat'],['selfie','bowl','mat'],['backpacker','selfie','bowl','backpacker']]},
- {name:'ICE HIRING FAIR',sign:'ICE IS HIRING (NOT YOU)',plain:true,read:'Stage 2. Application number eleven of the day. Your first name has been flagged as too ethnic. Take it up with the paperwork.',
+ {name:'ICE HIRING FAIR',sign:'ICE IS HIRING (NOT YOU)',plain:true,read:'Stage 3. Application number eleven of the day. Your first name has been flagged as too ethnic. Take it up with the paperwork.',
   sky:'#33485c',floor:'#8d949c',waves:[['form','form','form'],['clerk','form','form'],['clerk','clerk','form','form']]},
- {name:'THE PUBLIC LIBRARY',sign:'QUIET PLEASE',read:'Stage 3. Books. Calendars. To-do lists. Everything you hate is in one building, and all of it has words on it.',
+ {name:'THE PUBLIC LIBRARY',sign:'QUIET PLEASE',read:'Stage 4. Books. Calendars. To-do lists. Everything you hate is in one building, and all of it has words on it.',
   sky:'#2f5a4a',floor:'#9a6b4f',waves:[['book','book','calendar'],['calendar','librarian','book'],['librarian','calendar','book','calendar']]},
- {name:'WAR OF THE AIRWAVES',sign:'TRUTH CANNON RADIO',read:'Stage 4. You say you invented the internet. A very loud radio host says you did not. Neither of you is sober about it.',
+ {name:'WAR OF THE AIRWAVES',sign:'TRUTH CANNON RADIO',read:'Stage 5. You say you invented the internet. A very loud radio host says you did not. Neither of you is sober about it.',
   sky:'#3b2355',floor:'#57506b',waves:[['intern','intern','intern'],['host']]},
  {name:'THE SCHOOL ZONE',sign:'DIEGO: DO NOT ENTER',read:'Final stage. You are banned from this property, which you are campaigning to run. A mother approaches. She has a pool noodle.',
   sky:'#5aa6d6',floor:'#6f8f55',waves:[['mom']]}
 ];
 const TYPES={
+ corn:{hp:24,sp:.9,dmg:5,name:'SWEET CORN',kind:'corn'},
+ cuke:{hp:22,sp:1.05,dmg:5,name:'CUCUMBER',kind:'cuke'},
+ cream:{hp:32,sp:.65,dmg:6,name:'MILD SAUCE',kind:'cream'},
+ packet:{hp:36,sp:.75,dmg:7,name:'TACO KIT',kind:'packet'},
  bowl:{hp:30,sp:.65,dmg:6,name:'SINGING BOWL',kind:'bowl'},
  mat:{hp:22,sp:1,dmg:5,name:'YOGA MAT',kind:'mat'},
  selfie:{hp:24,sp:.9,dmg:6,name:'SELFIE STICK',kind:'selfie'},
@@ -148,13 +154,13 @@ function play(){
     for(const o of foes)if(o!==f&&!o.dead&&Math.abs(o.x-f.x)<18&&Math.abs(o.y-f.y)<10){f.x+=f.x<=o.x?-.6:.6;f.y+=f.y<=o.y?-.4:.4}
     f.y=Math.max(180,Math.min(258,f.y))}
   foes=foes.filter(f=>!f.dead||f.dead<45);
-  for(const it of items)if(Math.abs(it.x-P.x)<18&&Math.abs(it.y-P.y)<14){it.got=1;P.hp=Math.min(100,P.hp+30);coins++;say(si===0?'GARLIC NAAN':'UNLIMITED BREADSTICKS',P.x,P.y-62);SFX.munch()}
+  for(const it of items)if(Math.abs(it.x-P.x)<18&&Math.abs(it.y-P.y)<14){it.got=1;P.hp=Math.min(100,P.hp+30);coins++;say(si===0?'EXTRA CUCUMBER':si===1?'GARLIC NAAN':'UNLIMITED BREADSTICKS',P.x,P.y-62);SFX.munch()}
   items=items.filter(i=>!i.got);
-  if(si===4&&foes.length&&(momHits>=8||P.hp<=40)){
+  if(si===STAGES.length-1&&foes.length&&(momHits>=8||P.hp<=40)){
     if(!quote){quote={l:0}}quote.l++;
     if(quote.l>150){state='win';sT=0;foes=[];SFX.tada()}}
   if(waveOn&&!foes.length&&state==='play'){waveOn=false;wave++;goX=cam+SEG;
-    if(wave>=S.waves.length){if(si<4){SFX.tada();coins+=2;startStage(si+1)}}}
+    if(wave>=S.waves.length){if(si<STAGES.length-1){SFX.tada();coins+=2;startStage(si+1)}}}
 }
 
 /* ---------- drawing ---------- */
@@ -183,11 +189,15 @@ function person(o,c){ // o:{x,y,z,face,walk,arm,big,hero,flashing}
   if(c.noodle){g.save();g.translate(8,-30);g.rotate(a?-.1:-1.25);rr(0,-4,48,8,4,'#3ee06b');g.restore()}
   rr(6,-32,8+a*20,7,3,c.skin);if(a)dot(16+a*20,-28.5,5.5,c.skin);
   g.restore()}
-const hero=()=>si===0&&state!=='title'&&state!=='win'?{...HERO,elephant:true}:HERO;
+const hero=()=>si===1&&state!=='title'&&state!=='win'?{...HERO,elephant:true}:HERO;
 const HERO={shirt:'#1f8a5b',pants:'#2d3550',hair:'#1c120d',skin:'#d99a6c'};
 function thing(f){const k=f.d.kind,b=Math.abs(Math.sin(f.walk))*4,a=f.wind>0?-.3:0;shadow(f.x,f.y,13);
   g.save();g.translate(f.x,f.y-f.z-6-b);g.rotate(a*f.face+(f.dead?f.dead*.3:0));
   g.fillStyle='#15101f';g.fillRect(-7,0,3,6+b);g.fillRect(4,0,3,6+b);
+  if(k==='corn'){rr(-12,-30,24,30,3,'#4a9a4a');rr(-12,-24,24,16,1,'#ffd23f');for(let i=0;i<8;i++)dot(-7+(i%4)*5,-20+Math.floor(i/4)*7,2,'#c9940f')}
+  if(k==='cuke'){rr(-8,-40,16,40,8,'#4f8f3a');for(let i=0;i<6;i++)dot(-3+(i%2)*6,-33+i*5,1.2,'#b8dc8a')}
+  if(k==='cream'){rr(-11,-30,22,30,5,'#e0653a');rr(-9,-36,18,7,2,'#f4ead5');txt('mild',0,-7,7,'#fff','center',false)}
+  if(k==='packet'){rr(-15,-36,30,36,2,'#f2b035');rr(-15,-36,30,9,1,'#c0392b');txt(gib('TACO'),0,-7,8,'#7a1f16','center',false)}
   if(k==='mat'){rr(-8,-38,16,38,7,'#9b6fd1');rr(-8,-30,16,3,1,'#5d3f8a');dot(0,-35,4,'#c3a0ee')}
   if(k==='bowl'){rr(-15,-24,30,24,11,'#d4a53a');rr(-16,-27,32,6,3,'#f0cc6a');g.save();g.translate(14,-30);g.rotate(.6);rr(-2,-12,5,18,2,'#7a4a28');g.restore()}
   if(k==='selfie'){rr(-2,-34,4,34,2,'#778');rr(-11,-48,22,30,3,'#222');rr(-8,-44,16,21,1,'#8fd8ff')}
@@ -206,12 +216,14 @@ function background(){
   const S=STAGES[si];g.fillStyle=S.sky;g.fillRect(0,0,W,H);
   const off=cam%160;
   for(let i=-1;i<5;i++){const x=i*160-off,n=Math.floor(cam/160)+i;
-    if(si===0){rr(x+48,70,9,90,3,'#8a5a32');for(const [a,b] of [[-24,8],[-14,-6],[4,-12],[20,-4],[28,10]])dot(x+52+a,68+b,11,'#3f7d3a');
+    if(si===0){g.fillStyle='#52708f';g.beginPath();g.moveTo(x-10,158);g.lineTo(x+60,55);g.lineTo(x+135,158);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(x+40,85);g.lineTo(x+60,55);g.lineTo(x+81,85);g.lineTo(x+62,76);g.fill();
+      rr(x+95,112,56,46,2,'#b83a30');g.fillStyle='#3a2a2a';g.beginPath();g.moveTo(x+89,114);g.lineTo(x+123,88);g.lineTo(x+157,114);g.fill();rr(x+104,124,13,13,1,'#ffd23f');rr(x+128,130,13,28,1,'#f4ead5')}
+    else if(si===1){rr(x+48,70,9,90,3,'#8a5a32');for(const [a,b] of [[-24,8],[-14,-6],[4,-12],[20,-4],[28,10]])dot(x+52+a,68+b,11,'#3f7d3a');
       rr(x+78,108,70,50,3,'#f4ead5');rr(x+74,100,78,12,3,'#3f8f8a');txt(gib('HOSTEL'),x+113,128,10,'#553','center',false);
       for(let j=0;j<8;j++)rr(x+j*20,26+Math.sin(j)*4,13,15,1,['#48a','#f4ead5','#c44','#6a5','#fc6'][(j+n+50)%5])}
-    else if(si===1){rr(x+15,70,90,88,2,'#43607a');rr(x+25,80,70,30,2,'#e8e8e0');txt(gib('APPLY'),x+60,95,12,'#234','center',false);for(let j=0;j<3;j++)dot(x+120+j*10,150,4,'#c33')}
-    else if(si===2){rr(x+10,45,120,113,2,'#5a3a28');for(let r=0;r<4;r++)for(let j=0;j<11;j++){g.fillStyle=['#c44','#fc6','#48a','#6a5','#eee'][(j*3+r*2+n*7+50)%5];g.fillRect(x+15+j*10,52+r*27+(j%3)*2,7,21-(j%3)*2)}}
-    else if(si===3){rr(x+20,60,90,60,4,'#211433');for(let j=0;j<12;j++){const h=8+Math.abs(Math.sin(t*.1+j+n))*30;g.fillStyle='#b77cff';g.fillRect(x+27+j*7,112-h,4,h)}dot(x+135,55,6,(t>>4)%2?'#f33':'#611')}
+    else if(si===2){rr(x+15,70,90,88,2,'#43607a');rr(x+25,80,70,30,2,'#e8e8e0');txt(gib('APPLY'),x+60,95,12,'#234','center',false);for(let j=0;j<3;j++)dot(x+120+j*10,150,4,'#c33')}
+    else if(si===3){rr(x+10,45,120,113,2,'#5a3a28');for(let r=0;r<4;r++)for(let j=0;j<11;j++){g.fillStyle=['#c44','#fc6','#48a','#6a5','#eee'][(j*3+r*2+n*7+50)%5];g.fillRect(x+15+j*10,52+r*27+(j%3)*2,7,21-(j%3)*2)}}
+    else if(si===4){rr(x+20,60,90,60,4,'#211433');for(let j=0;j<12;j++){const h=8+Math.abs(Math.sin(t*.1+j+n))*30;g.fillStyle='#b77cff';g.fillRect(x+27+j*7,112-h,4,h)}dot(x+135,55,6,(t>>4)%2?'#f33':'#611')}
     else{dot(x+40,45,14,'#fff');dot(x+56,48,18,'#fff');rr(x+20,88,130,70,2,'#c0603f');for(let j=0;j<4;j++)rr(x+30+j*30,100,18,22,2,'#bfe6ff')}}
   rr(W/2-85,12+26,170,22,4,'#15101f');txt((S.plain||t%300>250)?S.sign:gib(S.sign),W/2,49,11,'#ffd23f','center',false);
   g.fillStyle=S.floor;g.fillRect(0,158,W,H-158);g.fillStyle='#0003';g.fillRect(0,158,W,6);
@@ -219,7 +231,7 @@ function background(){
 function hud(){
   rr(8,8,124,12,3,'#3a2b45');if(P.hp>0)rr(8,8,124*P.hp/100,12,3,'#5be37a');txt('DIEGO',12,14.5,9,'#fff','left');
   txt('$'+coins,140,14.5,11,'#ffd23f','left');txt('next special $'+price,8,28,8,coins>=price?'#ffd23f':'#cbb','left');
-  txt((si+1)+'/5',W-10,14,10,'#f4ead5','right');
+  txt((si+1)+'/'+STAGES.length,W-10,14,10,'#f4ead5','right');
   const boss=foes.find(f=>f.d.boss&&!f.dead);
   if(boss){const w=180,x=W-w-40;rr(x,8,w,12,3,'#3a2b45');rr(x,8,w*Math.min(1,boss.hp/boss.max),12,3,'#ff6b5e');txt(boss.d.name+(boss.k==='mom'?'  HP ∞':''),x+w/2,14.5,8,'#fff')}
   if(!waveOn&&wave>0&&state==='play'&&wave<STAGES[si].waves.length&&(t>>4)%2)txt('GO ▶',W-34,100,16,'#ffd23f')}
@@ -251,7 +263,7 @@ function draw(){
   g.restore();g.restore();
   if(flash){g.fillStyle=`rgba(255,210,63,${flash/24})`;g.fillRect(0,0,W,H)}
   hud();
-  if(quote&&si===4){rr(60,75,360,46,8,'#15101f');txt('"I will be filing a complaint.',240,90,11);txt('Someone write it down for me." — Diego',240,106,11)}
+  if(quote&&si===STAGES.length-1){rr(60,75,360,46,8,'#15101f');txt('"I will be filing a complaint.',240,90,11);txt('Someone write it down for me." — Diego',240,106,11)}
   if(P.down){g.fillStyle='#000a';g.fillRect(0,0,W,H);txt('DIEGO IS DOWN',240,105,24,'#ff6b5e');txt('but Diego is always fine',240,135,12);if(sT>90)txt('PUNCH to get back up',240,170,11,'#5be37a')}}
 
 let last=performance.now(),acc=0;
@@ -275,5 +287,5 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)theme.pause
 /* each stage picks a song; title and win screen use the theme.
    One audio element, so phones keep it unlocked when the song changes. */
 let song='theme.mp3';
-setInterval(()=>{const want=state==='play'&&P.down?'trash.mp3':state==='card'||state==='play'?['theme.mp3','dawg.mp3','trash.mp3','trash.mp3','diss.mp3'][si]:'theme.mp3';
+setInterval(()=>{const want=state==='play'&&P.down?'trash.mp3':state==='card'||state==='play'?['diss.mp3','theme.mp3','dawg.mp3','trash.mp3','trash.mp3','diss.mp3'][si]:'theme.mp3';
   if(want===song)return;song=want;theme.src=want;music()},200);
